@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>1055 Job Finder</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6f8;color:#18202b;font-family:Arial,sans-serif}
@@ -27,20 +28,32 @@ input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:9px;
 button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:700;cursor:pointer}
 .primary{background:#14243a;color:white;width:100%;margin-top:18px}
 .primary:hover{background:#263e5d}
+.primary:disabled{opacity:.6;cursor:wait}
 .results{margin-top:30px}
 .results h2{font-size:21px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:white;padding:19px;border:1px solid #e4e8ee;border-radius:12px}
-.card h3{font-size:16px;margin:0 0 8px}
-.card p{font-size:13px;color:#687386;line-height:1.5}
-.card a{display:inline-block;margin:8px 12px 0 0;color:#087e69;font-weight:700;text-decoration:none}
+.card{background:white;padding:19px;border:1px solid #e4e8ee;border-radius:12px;min-width:0}
+.card h3{font-size:17px;margin:0 0 12px}
+.card p{font-size:13px;color:#687386;line-height:1.5;margin:8px 0}
+.card a{display:inline-block;margin:10px 12px 0 0;color:#087e69;font-weight:700;text-decoration:none}
+.card a:hover{text-decoration:underline}
+.card .apply{background:#14243a;color:white;padding:11px 14px;border-radius:8px}
+.card .source{font-size:12px;margin-top:14px}
 .note{font-size:12px;color:#7b8492;margin-top:22px;line-height:1.6}
 .hidden{display:none}
+.message{background:white;padding:20px;border-radius:12px;color:#687386;line-height:1.6}
 @media(max-width:800px){.fields{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.fields,.cards,.modes{grid-template-columns:1fr}main{margin-top:28px}h1{font-size:26px}}
+@media(max-width:600px){
+ .fields,.cards,.modes{grid-template-columns:1fr}
+ main{margin-top:28px}
+ h1{font-size:26px}
+ header{padding:24px 20px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">1055 <span>JOB FINDER</span></div>
  <p>Encontrá oportunidades. Explorá posibilidades.</p>
@@ -48,30 +61,35 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
 
 <main>
  <h1>Tu próximo trabajo puede estar acá.</h1>
- <p class="sub">Explorá oportunidades laborales y conectá directamente con quienes buscan personal.</p>
+ <p class="sub">Explorá oportunidades laborales y conectá con empresas y reclutadores.</p>
 
  <section class="panel">
+
   <div class="modes">
    <button type="button" class="mode active" id="modeJobs">
     <strong>01 · Oportunidades laborales</strong>
-    <small>Buscá avisos en portales de empleo.</small>
+    <small>Buscá empleos y consultá los resultados directamente en 1055.</small>
    </button>
+
    <button type="button" class="mode" id="modePosts">
     <strong>02 · Publicaciones y contactos</strong>
-    <small>Encontrá búsquedas publicadas por empresas y reclutadores.</small>
+    <small>Encontrá publicaciones públicas de empresas y reclutadores.</small>
    </button>
   </div>
 
   <form id="searchForm">
    <div class="fields">
+
     <div>
      <label for="job">¿Qué trabajo buscás?</label>
-     <input id="job" placeholder="Ej. administrativo, ventas">
+     <input id="job" placeholder="Ej. administrativo, ventas, diseño">
     </div>
+
     <div>
      <label for="location">País o ubicación</label>
      <input id="location" placeholder="Ej. Argentina, Buenos Aires">
     </div>
+
     <div>
      <label for="modality">Modalidad</label>
      <select id="modality">
@@ -81,8 +99,9 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
       <option value="presencial">Presencial</option>
      </select>
     </div>
+
     <div>
-     <label for="date">Publicado</label>
+     <label for="date">Publicado / actualizado</label>
      <select id="date">
       <option value="">Cualquier fecha</option>
       <option value="1">Últimas 24 horas</option>
@@ -92,8 +111,12 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
       <option value="30">Últimos 30 días</option>
      </select>
     </div>
+
    </div>
-   <button class="primary" type="submit" id="searchButton">BUSCAR OPORTUNIDADES ↗</button>
+
+   <button class="primary" type="submit" id="searchButton">
+    BUSCAR OPORTUNIDADES ↗
+   </button>
   </form>
  </section>
 
@@ -103,6 +126,7 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
   <div class="cards" id="cards"></div>
   <p class="note" id="note"></p>
  </section>
+
 </main>
 
 <footer style="text-align:center;color:#8a93a1;padding:35px;font-size:12px">
@@ -110,117 +134,282 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
 </footer>
 
 <script>
-let currentMode="jobs";
+let currentMode = "jobs";
 
-const jobSources=[
- {name:"LinkedIn",site:"linkedin.com/jobs"},
+const postSources = [
+ {name:"LinkedIn · Publicaciones",site:"linkedin.com/posts"},
  {name:"Indeed",site:"indeed.com"},
  {name:"Computrabajo",site:"computrabajo.com"},
  {name:"Bumeran",site:"bumeran.com"},
  {name:"Workana",site:"workana.com"},
- {name:"We Work Remotely",site:"weworkremotely.com"},
- {name:"Remote OK",site:"remoteok.com"}
+ {name:"Facebook",site:"facebook.com"},
+ {name:"Instagram",site:"instagram.com"},
+ {name:"X",site:"x.com"}
 ];
 
-const postSources=[
- {name:"LinkedIn · Publicaciones",site:"linkedin.com/posts"},
- {name:"Facebook · Publicaciones",site:"facebook.com"},
- {name:"Instagram · Publicaciones",site:"instagram.com"},
- {name:"X · Publicaciones",site:"x.com"}
-];
+const modeJobs = document.getElementById("modeJobs");
+const modePosts = document.getElementById("modePosts");
+const searchButton = document.getElementById("searchButton");
+const results = document.getElementById("results");
+const cards = document.getElementById("cards");
 
-const modeJobs=document.getElementById("modeJobs");
-const modePosts=document.getElementById("modePosts");
+function setMode(mode) {
+ currentMode = mode;
 
-function setMode(mode){
- currentMode=mode;
- modeJobs.classList.toggle("active",mode==="jobs");
- modePosts.classList.toggle("active",mode==="posts");
- document.getElementById("searchButton").textContent=
-  mode==="jobs"?"BUSCAR OPORTUNIDADES ↗":"BUSCAR PUBLICACIONES Y CONTACTOS ↗";
+ modeJobs.classList.toggle("active",mode === "jobs");
+ modePosts.classList.toggle("active",mode === "posts");
+
+ searchButton.textContent =
+  mode === "jobs"
+  ? "BUSCAR OPORTUNIDADES ↗"
+  : "BUSCAR PUBLICACIONES Y CONTACTOS ↗";
 }
 
 modeJobs.addEventListener("click",()=>setMode("jobs"));
 modePosts.addEventListener("click",()=>setMode("posts"));
 
-document.getElementById("searchForm").addEventListener("submit",function(e){
+function createText(tag,text,className) {
+ const element = document.createElement(tag);
+ element.textContent = text;
+ if(className) element.className = className;
+ return element;
+}
+
+function createLink(url,text,className) {
+ const link = document.createElement("a");
+ link.href = url;
+ link.target = "_blank";
+ link.rel = "noopener noreferrer";
+ link.textContent = text;
+ if(className) link.className = className;
+ return link;
+}
+
+function makeJobCard(job) {
+ const card = document.createElement("article");
+ card.className = "card";
+
+ card.appendChild(createText("h3",job.title || "Puesto sin título"));
+
+ card.appendChild(createText("p",
+  "🏢 " + (job.company || "Empresa no informada")
+ ));
+
+ let location = job.location;
+ if(Array.isArray(location)) {
+  location = location.length ? location.join(", ") : "Disponible en todo el mundo";
+ }
+
+ card.appendChild(createText("p",
+  "🌎 " + (location || "Ubicación no especificada")
+ ));
+
+ card.appendChild(createText("p",
+  "💼 " + (job.employmentType || "Tipo de contratación no informado")
+ ));
+
+ if(job.date) {
+  const date = new Date(job.date * 1000);
+  card.appendChild(createText("p",
+   "📅 Actualizado: " + date.toLocaleDateString("es-AR")
+  ));
+ } else {
+  card.appendChild(createText("p","📅 Fecha no informada"));
+ }
+
+ if(job.salaryMin != null || job.salaryMax != null) {
+  const minimum = job.salaryMin != null ? job.salaryMin : "A convenir";
+  const maximum = job.salaryMax != null ? job.salaryMax : "A convenir";
+  const period = job.salaryPeriod ? " · " + job.salaryPeriod : "";
+
+  card.appendChild(createText("p",
+   "💰 " + (job.currency || "") + " " + minimum + " – " + maximum + period
+  ));
+ } else {
+  card.appendChild(createText("p","💰 Salario no informado"));
+ }
+
+ card.appendChild(createText("p",
+  job.description || "Consultá los detalles en la publicación original."
+ ));
+
+ if(job.applicationLink) {
+  card.appendChild(createLink(
+   job.applicationLink,
+   "VER AVISO Y POSTULARSE ↗",
+   "apply"
+  ));
+ }
+
+ const source = document.createElement("p");
+ source.className = "source";
+ source.appendChild(document.createTextNode("Fuente: "));
+ source.appendChild(createLink(
+  "https://himalayas.app",
+  "Himalayas"
+ ));
+ card.appendChild(source);
+
+ return card;
+}
+
+function getDate(days) {
+ const date = new Date();
+ date.setDate(date.getDate() - Number(days));
+ return date.toISOString().slice(0,10);
+}
+
+function makePostCard(source,terms,days) {
+ const card = document.createElement("article");
+ card.className = "card";
+
+ card.appendChild(createText("h3",source.name));
+
+ card.appendChild(createText("p",
+  "Buscá publicaciones públicas de empresas y reclutadores."
+ ));
+
+ let query = terms +
+  ' ("buscamos" OR "búsqueda laboral" OR "enviar CV" OR "seleccionamos" OR "hiring")';
+
+ if(days) query += " after:" + getDate(days);
+
+ query += " site:" + source.site;
+
+ const searchUrl =
+  "https://www.google.com/search?q=" + encodeURIComponent(query);
+
+ card.appendChild(createLink(searchUrl,"VER PUBLICACIONES ↗"));
+
+ const emailQuery = terms + " email contacto enviar CV " + source.site;
+ const emailUrl =
+  "https://www.google.com/search?q=" + encodeURIComponent(emailQuery);
+
+ card.appendChild(createLink(emailUrl,"BUSCAR EMAILS PÚBLICOS ↗"));
+
+ return card;
+}
+
+document.getElementById("searchForm").addEventListener("submit",async function(e) {
  e.preventDefault();
 
- const job=document.getElementById("job").value.trim();
- const location=document.getElementById("location").value.trim();
- const modality=document.getElementById("modality").value;
- const days=document.getElementById("date").value;
+ const job = document.getElementById("job").value.trim();
+ const location = document.getElementById("location").value.trim();
+ const modality = document.getElementById("modality").value;
+ const days = document.getElementById("date").value;
 
- if(!job && !location){
+ if(!job && !location) {
   alert("Ingresá un puesto o una ubicación para comenzar.");
   return;
  }
 
- const terms=[job,location,modality].filter(Boolean).join(" ");
- const dateText=days?" after:"+getDate(days):"";
- const sources=currentMode==="jobs"?jobSources:postSources;
+ results.classList.remove("hidden");
+ cards.innerHTML = "";
 
- document.getElementById("searchSummary").textContent=
-  "Búsqueda: "+terms+(days?" · Publicaciones de los últimos "+days+" días":" · Cualquier fecha");
+ document.getElementById("searchSummary").textContent =
+  "Búsqueda: " + [job,location,modality].filter(Boolean).join(" · ") +
+  (days ? " · Últimos " + days + " días" : "");
 
- document.getElementById("resultTitle").textContent=
-  currentMode==="jobs"?"Portales laborales":"Publicaciones y contactos";
+ searchButton.disabled = true;
+ searchButton.textContent = "BUSCANDO...";
 
- const cards=document.getElementById("cards");
- cards.innerHTML="";
+ try {
 
- sources.forEach(source=>{
-  let query=terms+" "+dateText+" site:"+source.site;
+  if(currentMode === "jobs") {
 
-  if(currentMode==="posts"){
-   query=terms+" (buscamos OR búsqueda laboral OR enviar CV OR seleccionamos OR hiring) "+dateText+" site:"+source.site;
+   document.getElementById("resultTitle").textContent =
+    "Oportunidades laborales";
+
+   if(modality === "presencial" || modality === "híbrido") {
+    cards.appendChild(createText(
+     "div",
+     "La fuente conectada actualmente ofrece empleos remotos. Para buscar puestos presenciales o híbridos vamos a necesitar incorporar otras fuentes.",
+     "message"
+    ));
+    document.getElementById("note").textContent =
+     "1055 está incorporando nuevas fuentes de empleo. Esta búsqueda todavía no cubre puestos presenciales o híbridos.";
+    return;
+   }
+
+   const params = new URLSearchParams();
+
+   if(job) params.set("q",job);
+
+   if(location) {
+    if(["argentina","ar"].includes(location.toLowerCase())) {
+     params.set("country","AR");
+    } else {
+     params.set("q",[job,location].filter(Boolean).join(" "));
+    }
+   }
+
+   if(days) params.set("days",days);
+
+   const response = await fetch("/api/jobs?" + params.toString());
+
+   if(!response.ok) {
+    throw new Error("La fuente de empleos respondió con un error (" + response.status + ").");
+   }
+
+   const data = await response.json();
+
+   if(data.error) throw new Error(data.error);
+
+   const jobs = data.jobs || [];
+
+   document.getElementById("resultTitle").textContent =
+    "Oportunidades encontradas: " + jobs.length;
+
+   if(jobs.length === 0) {
+    cards.appendChild(createText(
+     "div",
+     "No encontramos ofertas con esos filtros. Probá con otras palabras o ampliá la búsqueda.",
+     "message"
+    ));
+   } else {
+    jobs.forEach(job => cards.appendChild(makeJobCard(job)));
+   }
+
+   document.getElementById("note").textContent =
+    "Fuente: Himalayas. Esta fuente reúne empleos remotos. La fecha corresponde a la última actualización informada por la fuente, no necesariamente a la publicación inicial. Verificá siempre el aviso original antes de postularte.";
+
+  } else {
+
+   document.getElementById("resultTitle").textContent =
+    "Publicaciones y contactos";
+
+   const terms = [job,location,modality].filter(Boolean).join(" ");
+
+   postSources.forEach(source => {
+    cards.appendChild(makePostCard(source,terms,days));
+   });
+
+   document.getElementById("note").textContent =
+    "Estas son búsquedas externas de publicaciones públicas. Los enlaces y correos deben verificarse en la publicación original. No todas las redes permiten consultar automáticamente sus publicaciones.";
   }
 
-  const url="https://www.google.com/search?q="+encodeURIComponent(query);
+  results.scrollIntoView({behavior:"smooth"});
 
-  const card=document.createElement("article");
-  card.className="card";
+ } catch(error) {
 
-  const title=document.createElement("h3");
-  title.textContent=source.name;
+  document.getElementById("resultTitle").textContent =
+   "No pudimos cargar los resultados";
 
-  const description=document.createElement("p");
-  description.textContent=currentMode==="jobs"
-   ?"Consultá ofertas laborales publicadas en esta plataforma."
-   :"Buscá publicaciones públicas de empresas y reclutadores. Revisá el aviso para encontrar el contacto.";
+  cards.appendChild(createText("div",error.message,"message"));
 
-  const link=document.createElement("a");
-  link.href=url;
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent="Ver publicaciones ↗";
+  document.getElementById("note").textContent =
+   "Revisá tu conexión e intentá nuevamente. Si el problema continúa, avisame.";
 
-  card.append(title,description,link);
+ } finally {
 
-  if(currentMode==="posts"){
-   const emailLink=document.createElement("a");
-   emailLink.href="https://www.google.com/search?q="+encodeURIComponent(terms+" email contacto enviar CV "+location);
-   emailLink.target="_blank";
-   emailLink.rel="noopener noreferrer";
-   emailLink.textContent="Buscar emails públicos ↗";
-   card.appendChild(emailLink);
-  }
-
-  cards.appendChild(card);
- });
-
- document.getElementById("note").textContent=
-  "1055 facilita búsquedas en fuentes externas. Los filtros de fecha son orientativos y dependen de la información que indexa cada plataforma. Los correos deben verificarse en la publicación original; no se garantiza que todos los avisos incluyan uno.";
-
- document.getElementById("results").classList.remove("hidden");
- document.getElementById("results").scrollIntoView({behavior:"smooth"});
+  searchButton.disabled = false;
+  searchButton.textContent =
+   currentMode === "jobs"
+   ? "BUSCAR OPORTUNIDADES ↗"
+   : "BUSCAR PUBLICACIONES Y CONTACTOS ↗";
+ }
 });
-
-function getDate(days){
- const d=new Date();
- d.setDate(d.getDate()-Number(days));
- return d.toISOString().slice(0,10);
-}
 </script>
+
 </body>
 </html>
