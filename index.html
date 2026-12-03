@@ -7,16 +7,21 @@
 <title>1055 Job Finder</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f6f8;color:#18202b;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f8;color:#18202b;font-family:Arial,sans-serif}
 header{padding:28px 7%;background:#111c2d;color:white}
 .logo{font-size:27px;font-weight:800;letter-spacing:2px}
 .logo span{color:#63d6b0}
 header p{color:#c5cfdb;margin-bottom:0}
-main{max-width:1050px;margin:42px auto;padding:0 20px}
+main{max-width:1100px;margin:42px auto;padding:0 20px}
 h1{font-size:32px;margin-bottom:8px}
 .sub{color:#687386;margin-bottom:28px}
 .panel{background:white;padding:26px;border-radius:16px;box-shadow:0 5px 25px #1422380d}
-.fields{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:14px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.mode{background:#f5f7fa;border:1px solid #dce1e8;color:#26364b;text-align:left;padding:17px;border-radius:11px}
+.mode.active{background:#eaf7f3;border:2px solid #299c7b}
+.mode strong{display:block;margin-bottom:7px}
+.mode small{color:#687386;line-height:1.5}
+.fields{display:grid;grid-template-columns:2fr 1.3fr 1fr 1fr;gap:14px}
 label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
 input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:9px;font-size:15px;background:white}
 button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:700;cursor:pointer}
@@ -28,113 +33,194 @@ button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:7
 .card{background:white;padding:19px;border:1px solid #e4e8ee;border-radius:12px}
 .card h3{font-size:16px;margin:0 0 8px}
 .card p{font-size:13px;color:#687386;line-height:1.5}
-.card a{display:inline-block;margin-top:8px;color:#087e69;font-weight:700;text-decoration:none}
+.card a{display:inline-block;margin:8px 12px 0 0;color:#087e69;font-weight:700;text-decoration:none}
 .note{font-size:12px;color:#7b8492;margin-top:22px;line-height:1.6}
-footer{text-align:center;color:#8a93a1;padding:35px;font-size:12px}
-@media(max-width:700px){.fields,.cards{grid-template-columns:1fr}main{margin-top:28px}h1{font-size:26px}}
+.hidden{display:none}
+@media(max-width:800px){.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.fields,.cards,.modes{grid-template-columns:1fr}main{margin-top:28px}h1{font-size:26px}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">1055 <span>JOB FINDER</span></div>
-  <p>Encontrá oportunidades. Explorá posibilidades.</p>
+ <div class="logo">1055 <span>JOB FINDER</span></div>
+ <p>Encontrá oportunidades. Explorá posibilidades.</p>
 </header>
 
 <main>
-  <h1>Tu próximo trabajo puede estar acá.</h1>
-  <p class="sub">Buscá oportunidades laborales en distintas plataformas desde un solo lugar.</p>
+ <h1>Tu próximo trabajo puede estar acá.</h1>
+ <p class="sub">Explorá oportunidades laborales y conectá directamente con quienes buscan personal.</p>
 
-  <section class="panel">
-    <form id="searchForm">
-      <div class="fields">
-        <div>
-          <label for="job">¿Qué trabajo buscás?</label>
-          <input id="job" placeholder="Ej. diseñador, administrativo, ventas">
-        </div>
-        <div>
-          <label for="location">País o ubicación</label>
-          <input id="location" placeholder="Ej. Argentina, Buenos Aires">
-        </div>
-        <div>
-          <label for="modality">Modalidad</label>
-          <select id="modality">
-            <option value="">Todas</option>
-            <option value="remoto">Remoto</option>
-            <option value="híbrido">Híbrido</option>
-            <option value="presencial">Presencial</option>
-          </select>
-        </div>
-      </div>
-      <button class="primary" type="submit">BUSCAR OPORTUNIDADES ↗</button>
-    </form>
-  </section>
+ <section class="panel">
+  <div class="modes">
+   <button type="button" class="mode active" id="modeJobs">
+    <strong>01 · Oportunidades laborales</strong>
+    <small>Buscá avisos en portales de empleo.</small>
+   </button>
+   <button type="button" class="mode" id="modePosts">
+    <strong>02 · Publicaciones y contactos</strong>
+    <small>Encontrá búsquedas publicadas por empresas y reclutadores.</small>
+   </button>
+  </div>
 
-  <section class="results" id="results" hidden>
-    <h2>Explorá las oportunidades</h2>
-    <p class="sub" id="searchSummary"></p>
-    <div class="cards" id="cards"></div>
-    <p class="note">Los resultados se consultan en las plataformas externas. 1055 no almacena ni republica sus avisos. La disponibilidad depende de cada sitio.</p>
-  </section>
+  <form id="searchForm">
+   <div class="fields">
+    <div>
+     <label for="job">¿Qué trabajo buscás?</label>
+     <input id="job" placeholder="Ej. administrativo, ventas">
+    </div>
+    <div>
+     <label for="location">País o ubicación</label>
+     <input id="location" placeholder="Ej. Argentina, Buenos Aires">
+    </div>
+    <div>
+     <label for="modality">Modalidad</label>
+     <select id="modality">
+      <option value="">Todas</option>
+      <option value="remoto">Remoto</option>
+      <option value="híbrido">Híbrido</option>
+      <option value="presencial">Presencial</option>
+     </select>
+    </div>
+    <div>
+     <label for="date">Publicado</label>
+     <select id="date">
+      <option value="">Cualquier fecha</option>
+      <option value="1">Últimas 24 horas</option>
+      <option value="3">Últimos 3 días</option>
+      <option value="7">Últimos 7 días</option>
+      <option value="15">Últimos 15 días</option>
+      <option value="30">Últimos 30 días</option>
+     </select>
+    </div>
+   </div>
+   <button class="primary" type="submit" id="searchButton">BUSCAR OPORTUNIDADES ↗</button>
+  </form>
+ </section>
+
+ <section class="results hidden" id="results">
+  <h2 id="resultTitle">Resultados de búsqueda</h2>
+  <p class="sub" id="searchSummary"></p>
+  <div class="cards" id="cards"></div>
+  <p class="note" id="note"></p>
+ </section>
 </main>
 
-<footer>1055 JOB FINDER · Una herramienta para encontrar nuevas oportunidades.</footer>
+<footer style="text-align:center;color:#8a93a1;padding:35px;font-size:12px">
+ 1055 JOB FINDER · Una herramienta para encontrar nuevas oportunidades.
+</footer>
 
 <script>
-const sources = [
-  {name:"LinkedIn",site:"linkedin.com/jobs"},
-  {name:"Indeed",site:"indeed.com"},
-  {name:"Computrabajo",site:"computrabajo.com"},
-  {name:"Bumeran",site:"bumeran.com"},
-  {name:"Workana",site:"workana.com"},
-  {name:"We Work Remotely",site:"weworkremotely.com"},
-  {name:"Remote OK",site:"remoteok.com"}
+let currentMode="jobs";
+
+const jobSources=[
+ {name:"LinkedIn",site:"linkedin.com/jobs"},
+ {name:"Indeed",site:"indeed.com"},
+ {name:"Computrabajo",site:"computrabajo.com"},
+ {name:"Bumeran",site:"bumeran.com"},
+ {name:"Workana",site:"workana.com"},
+ {name:"We Work Remotely",site:"weworkremotely.com"},
+ {name:"Remote OK",site:"remoteok.com"}
 ];
 
+const postSources=[
+ {name:"LinkedIn · Publicaciones",site:"linkedin.com/posts"},
+ {name:"Facebook · Publicaciones",site:"facebook.com"},
+ {name:"Instagram · Publicaciones",site:"instagram.com"},
+ {name:"X · Publicaciones",site:"x.com"}
+];
+
+const modeJobs=document.getElementById("modeJobs");
+const modePosts=document.getElementById("modePosts");
+
+function setMode(mode){
+ currentMode=mode;
+ modeJobs.classList.toggle("active",mode==="jobs");
+ modePosts.classList.toggle("active",mode==="posts");
+ document.getElementById("searchButton").textContent=
+  mode==="jobs"?"BUSCAR OPORTUNIDADES ↗":"BUSCAR PUBLICACIONES Y CONTACTOS ↗";
+}
+
+modeJobs.addEventListener("click",()=>setMode("jobs"));
+modePosts.addEventListener("click",()=>setMode("posts"));
+
 document.getElementById("searchForm").addEventListener("submit",function(e){
-  e.preventDefault();
+ e.preventDefault();
 
-  const job=document.getElementById("job").value.trim();
-  const location=document.getElementById("location").value.trim();
-  const modality=document.getElementById("modality").value;
+ const job=document.getElementById("job").value.trim();
+ const location=document.getElementById("location").value.trim();
+ const modality=document.getElementById("modality").value;
+ const days=document.getElementById("date").value;
 
-  if(!job && !location){
-    alert("Ingresá un puesto o una ubicación para comenzar la búsqueda.");
-    return;
+ if(!job && !location){
+  alert("Ingresá un puesto o una ubicación para comenzar.");
+  return;
+ }
+
+ const terms=[job,location,modality].filter(Boolean).join(" ");
+ const dateText=days?" after:"+getDate(days):"";
+ const sources=currentMode==="jobs"?jobSources:postSources;
+
+ document.getElementById("searchSummary").textContent=
+  "Búsqueda: "+terms+(days?" · Publicaciones de los últimos "+days+" días":" · Cualquier fecha");
+
+ document.getElementById("resultTitle").textContent=
+  currentMode==="jobs"?"Portales laborales":"Publicaciones y contactos";
+
+ const cards=document.getElementById("cards");
+ cards.innerHTML="";
+
+ sources.forEach(source=>{
+  let query=terms+" "+dateText+" site:"+source.site;
+
+  if(currentMode==="posts"){
+   query=terms+" (buscamos OR búsqueda laboral OR enviar CV OR seleccionamos OR hiring) "+dateText+" site:"+source.site;
   }
 
-  const terms=[job,location,modality].filter(Boolean).join(" ");
-  document.getElementById("searchSummary").textContent=
-    "Búsqueda: "+terms;
+  const url="https://www.google.com/search?q="+encodeURIComponent(query);
 
-  const cards=document.getElementById("cards");
-  cards.innerHTML="";
+  const card=document.createElement("article");
+  card.className="card";
 
-  sources.forEach(source=>{
-    const query=`${terms} site:${source.site}`;
-    const url="https://www.google.com/search?q="+encodeURIComponent(query);
+  const title=document.createElement("h3");
+  title.textContent=source.name;
 
-    const card=document.createElement("article");
-    card.className="card";
+  const description=document.createElement("p");
+  description.textContent=currentMode==="jobs"
+   ?"Consultá ofertas laborales publicadas en esta plataforma."
+   :"Buscá publicaciones públicas de empresas y reclutadores. Revisá el aviso para encontrar el contacto.";
 
-    const title=document.createElement("h3");
-    title.textContent=source.name;
+  const link=document.createElement("a");
+  link.href=url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="Ver publicaciones ↗";
 
-    const description=document.createElement("p");
-    description.textContent="Consultar avisos y oportunidades publicados en esta plataforma.";
+  card.append(title,description,link);
 
-    const link=document.createElement("a");
-    link.href=url;
-    link.target="_blank";
-    link.rel="noopener noreferrer";
-    link.textContent="Ver resultados ↗";
+  if(currentMode==="posts"){
+   const emailLink=document.createElement("a");
+   emailLink.href="https://www.google.com/search?q="+encodeURIComponent(terms+" email contacto enviar CV "+location);
+   emailLink.target="_blank";
+   emailLink.rel="noopener noreferrer";
+   emailLink.textContent="Buscar emails públicos ↗";
+   card.appendChild(emailLink);
+  }
 
-    card.append(title,description,link);
-    cards.appendChild(card);
-  });
+  cards.appendChild(card);
+ });
 
-  document.getElementById("results").hidden=false;
-  document.getElementById("results").scrollIntoView({behavior:"smooth"});
+ document.getElementById("note").textContent=
+  "1055 facilita búsquedas en fuentes externas. Los filtros de fecha son orientativos y dependen de la información que indexa cada plataforma. Los correos deben verificarse en la publicación original; no se garantiza que todos los avisos incluyan uno.";
+
+ document.getElementById("results").classList.remove("hidden");
+ document.getElementById("results").scrollIntoView({behavior:"smooth"});
 });
+
+function getDate(days){
+ const d=new Date();
+ d.setDate(d.getDate()-Number(days));
+ return d.toISOString().slice(0,10);
+}
 </script>
 </body>
 </html>
