@@ -2,181 +2,139 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Encontrá empleos y oportunidades freelance en español.">
-  <title>1055 Job Finder | Encontrá oportunidades</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f6f8;
-      color: #18212f;
-    }
-
-    header {
-      padding: 25px 8%;
-      background: #ffffff;
-      border-bottom: 1px solid #e8eaf0;
-    }
-
-    .logo {
-      font-size: 23px;
-      font-weight: 800;
-      letter-spacing: -1px;
-    }
-
-    .logo span {
-      color: #16a078;
-    }
-
-    main {
-      max-width: 900px;
-      margin: 75px auto;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .tag {
-      color: #16a078;
-      font-weight: bold;
-      font-size: 13px;
-      letter-spacing: 2px;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-size: clamp(34px, 6vw, 56px);
-      letter-spacing: -2px;
-      margin-bottom: 18px;
-    }
-
-    .subtitle {
-      color: #667085;
-      font-size: 17px;
-      line-height: 1.6;
-      margin-bottom: 35px;
-    }
-
-    .search-box {
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 10px 40px rgba(0,0,0,.06);
-      text-align: left;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 9px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #dce1e8;
-      border-radius: 8px;
-      font-size: 15px;
-      margin-bottom: 20px;
-      background: white;
-    }
-
-    button {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 8px;
-      background: #16a078;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #117d5e;
-    }
-
-    footer {
-      text-align: center;
-      color: #98a2b3;
-      font-size: 12px;
-      padding: 35px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1055 Job Finder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#18202b;font-family:Arial,sans-serif}
+header{padding:28px 7%;background:#111c2d;color:white}
+.logo{font-size:27px;font-weight:800;letter-spacing:2px}
+.logo span{color:#63d6b0}
+header p{color:#c5cfdb;margin-bottom:0}
+main{max-width:1050px;margin:42px auto;padding:0 20px}
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#687386;margin-bottom:28px}
+.panel{background:white;padding:26px;border-radius:16px;box-shadow:0 5px 25px #1422380d}
+.fields{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+input,select{width:100%;padding:14px;border:1px solid #dce1e8;border-radius:9px;font-size:15px;background:white}
+button{border:0;border-radius:9px;padding:15px 22px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:#14243a;color:white;width:100%;margin-top:18px}
+.primary:hover{background:#263e5d}
+.results{margin-top:30px}
+.results h2{font-size:21px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:19px;border:1px solid #e4e8ee;border-radius:12px}
+.card h3{font-size:16px;margin:0 0 8px}
+.card p{font-size:13px;color:#687386;line-height:1.5}
+.card a{display:inline-block;margin-top:8px;color:#087e69;font-weight:700;text-decoration:none}
+.note{font-size:12px;color:#7b8492;margin-top:22px;line-height:1.6}
+footer{text-align:center;color:#8a93a1;padding:35px;font-size:12px}
+@media(max-width:700px){.fields,.cards{grid-template-columns:1fr}main{margin-top:28px}h1{font-size:26px}}
+</style>
 </head>
 <body>
+<header>
+  <div class="logo">1055 <span>JOB FINDER</span></div>
+  <p>Encontrá oportunidades. Explorá posibilidades.</p>
+</header>
 
-  <header>
-    <div class="logo">1055 <span>JOB FINDER</span></div>
-  </header>
+<main>
+  <h1>Tu próximo trabajo puede estar acá.</h1>
+  <p class="sub">Buscá oportunidades laborales en distintas plataformas desde un solo lugar.</p>
 
-  <main>
-    <div class="tag">OPORTUNIDADES SIN FRONTERAS</div>
+  <section class="panel">
+    <form id="searchForm">
+      <div class="fields">
+        <div>
+          <label for="job">¿Qué trabajo buscás?</label>
+          <input id="job" placeholder="Ej. diseñador, administrativo, ventas">
+        </div>
+        <div>
+          <label for="location">País o ubicación</label>
+          <input id="location" placeholder="Ej. Argentina, Buenos Aires">
+        </div>
+        <div>
+          <label for="modality">Modalidad</label>
+          <select id="modality">
+            <option value="">Todas</option>
+            <option value="remoto">Remoto</option>
+            <option value="híbrido">Híbrido</option>
+            <option value="presencial">Presencial</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" type="submit">BUSCAR OPORTUNIDADES ↗</button>
+    </form>
+  </section>
 
-    <h1>Tu próximo trabajo empieza acá.</h1>
+  <section class="results" id="results" hidden>
+    <h2>Explorá las oportunidades</h2>
+    <p class="sub" id="searchSummary"></p>
+    <div class="cards" id="cards"></div>
+    <p class="note">Los resultados se consultan en las plataformas externas. 1055 no almacena ni republica sus avisos. La disponibilidad depende de cada sitio.</p>
+  </section>
+</main>
 
-    <p class="subtitle">
-      Encontrá empleos, trabajos remotos y proyectos freelance
-      en español, desde un solo lugar.
-    </p>
+<footer>1055 JOB FINDER · Una herramienta para encontrar nuevas oportunidades.</footer>
 
-    <section class="search-box">
-      <form id="searchForm">
+<script>
+const sources = [
+  {name:"LinkedIn",site:"linkedin.com/jobs"},
+  {name:"Indeed",site:"indeed.com"},
+  {name:"Computrabajo",site:"computrabajo.com"},
+  {name:"Bumeran",site:"bumeran.com"},
+  {name:"Workana",site:"workana.com"},
+  {name:"We Work Remotely",site:"weworkremotely.com"},
+  {name:"Remote OK",site:"remoteok.com"}
+];
 
-        <label for="job">¿Qué estás buscando?</label>
-        <input
-          id="job"
-          type="text"
-          placeholder="Ej. Administrativo, diseñador, vendedor..."
-        >
+document.getElementById("searchForm").addEventListener("submit",function(e){
+  e.preventDefault();
 
-        <label for="location">¿Dónde?</label>
-        <input
-          id="location"
-          type="text"
-          value="Países de habla hispana"
-        >
+  const job=document.getElementById("job").value.trim();
+  const location=document.getElementById("location").value.trim();
+  const modality=document.getElementById("modality").value;
 
-        <label for="type">Tipo de oportunidad</label>
-        <select id="type">
-          <option value="all">Todas las oportunidades</option>
-          <option value="employment">Empleo tradicional</option>
-          <option value="remote">Trabajo remoto</option>
-          <option value="freelance">Freelance</option>
-        </select>
+  if(!job && !location){
+    alert("Ingresá un puesto o una ubicación para comenzar la búsqueda.");
+    return;
+  }
 
-        <label for="modality">Modalidad</label>
-        <select id="modality">
-          <option value="all">Cualquiera</option>
-          <option value="remote">Remoto</option>
-          <option value="hybrid">Híbrido</option>
-          <option value="onsite">Presencial</option>
-        </select>
+  const terms=[job,location,modality].filter(Boolean).join(" ");
+  document.getElementById("searchSummary").textContent=
+    "Búsqueda: "+terms;
 
-        <button type="submit">BUSCAR OPORTUNIDADES</button>
+  const cards=document.getElementById("cards");
+  cards.innerHTML="";
 
-      </form>
-    </section>
-  </main>
+  sources.forEach(source=>{
+    const query=`${terms} site:${source.site}`;
+    const url="https://www.google.com/search?q="+encodeURIComponent(query);
 
-  <footer>
-    1055 JOB FINDER · Todas las oportunidades en un solo lugar.
-  </footer>
+    const card=document.createElement("article");
+    card.className="card";
 
-  <script>
-    document.getElementById("searchForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-      alert("¡Nuestro buscador está en construcción! Próximamente conectaremos las fuentes de empleo.");
-    });
-  </script>
+    const title=document.createElement("h3");
+    title.textContent=source.name;
 
+    const description=document.createElement("p");
+    description.textContent="Consultar avisos y oportunidades publicados en esta plataforma.";
+
+    const link=document.createElement("a");
+    link.href=url;
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="Ver resultados ↗";
+
+    card.append(title,description,link);
+    cards.appendChild(card);
+  });
+
+  document.getElementById("results").hidden=false;
+  document.getElementById("results").scrollIntoView({behavior:"smooth"});
+});
+</script>
 </body>
 </html>
