@@ -11,24 +11,17 @@ export default {
 
         const cache = caches.default;
 
-        // La caché depende de la búsqueda, no del filtro de fecha.
         const cacheUrl = new URL("/__cache/jobs", url.origin);
         if (keyword) cacheUrl.searchParams.set("q", keyword);
         if (country) cacheUrl.searchParams.set("country", country);
 
-        const cacheKey = new Request(cacheUrl.toString(), {
-          method: "GET"
-        });
+        const cacheKey = new Request(cacheUrl.toString());
 
         let data;
-        let cached = false;
-
-        // Primero intentamos recuperar resultados guardados.
         const cachedResponse = await cache.match(cacheKey);
 
         if (cachedResponse) {
           data = await cachedResponse.json();
-          cached = true;
         } else {
           const apiUrl = new URL(
             "https://himalayas.app/jobs/api/search"
@@ -42,32 +35,27 @@ export default {
 
           const response = await fetch(apiUrl.toString(), {
             headers: {
-              "Accept": "application/json"
+              "Accept": "application/json",
+              "Authorization": `Bearer ${env.HIMALAYAS_API_KEY}`
             }
           });
 
           if (response.status === 429) {
             return Response.json({
-              error: "Himalayas está limitando temporalmente las consultas. Esperá unos minutos y volvé a intentar."
-            }, {
-              status: 429,
-              headers: {
-                "Retry-After": response.headers.get("Retry-After") || "60"
-              }
-            });
+              error: "Himalayas alcanzó temporalmente su límite de consultas. Esperá y volvé a intentar."
+            }, { status: 429 });
           }
 
           if (!response.ok) {
             return Response.json({
-              error: "La fuente de empleos respondió con un error."
-            }, {
-              status: response.status
-            });
+              error: response.status === 401
+                ? "La clave de Himalayas no fue aceptada. Revisá el secreto en Cloudflare."
+                : "La fuente de empleos respondió con un error."
+            }, { status: response.status });
           }
 
           data = await response.json();
 
-          // Guardamos únicamente respuestas exitosas.
           const responseToCache = new Response(
             JSON.stringify(data),
             {
@@ -87,16 +75,12 @@ export default {
           const cutoff =
             Math.floor(Date.now() / 1000) - days * 86400;
 
-          jobs = jobs.filter(job => {
-            const date = Number(job.pubDate || 0);
-            return date >= cutoff;
-          });
+          jobs = jobs.filter(job => Number(job.pubDate || 0) >= cutoff);
         }
 
         return Response.json({
           source: "Himalayas",
           total: jobs.length,
-          cached,
           jobs: jobs.map(job => ({
             title: job.title,
             company: job.companyName,
@@ -105,20 +89,23 @@ export default {
             location: job.locationRestrictions,
             salaryMin: job.minSalary,
             salaryMax: job.maxSalary,
+            salaryPeriod: job.salaryPeriod,
             currency: job.currency,
             date: job.pubDate,
             applicationLink: job.applicationLink,
             sourceName: "Himalayas",
             sourceLink: "https://himalayas.app"
           }))
+        }, {
+          headers: {
+            "Cache-Control": "public, max-age=300"
+          }
         });
 
       } catch (error) {
         return Response.json({
           error: "No pudimos consultar las ofertas en este momento."
-        }, {
-          status: 500
-        });
+        }, { status: 500 });
       }
     }
 
