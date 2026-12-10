@@ -1,11 +1,10 @@
-
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "1055-job-finder",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   }

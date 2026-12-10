@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1055 Job Finder</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#18202b;font-family:Arial,sans-serif}
+header{padding:25px 6%;background:#111c2d;color:white}
+.logo{font-size:26px;font-weight:800;letter-spacing:2px}
+.logo span{color:#63d6b0}
+header p{color:#c5cfdb;margin:8px 0 0}
+main{max-width:1250px;margin:35px auto;padding:0 20px}
+h1{font-size:30px;margin:0 0 8px}
+.subtitle{color:#687386;margin:0 0 25px}
+.panel{background:white;padding:23px;border-radius:14px;box-shadow:0 5px 25px #1422380d}
+.search-grid{display:grid;grid-template-columns:2fr 1.5fr;gap:13px}
+.options-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:13px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+input,select{width:100%;padding:13px;border:1px solid #dce1e8;border-radius:8px;font-size:14px;background:white;color:#18202b}
+button{cursor:pointer;border:0;border-radius:8px;padding:13px 17px;font-weight:700;font-size:14px}
+.primary{background:#14243a;color:white;width:100%;margin-top:16px}
+.primary:disabled{opacity:.6;cursor:wait}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.quick span{font-size:12px;color:#687386;font-weight:700;margin-right:4px}
+.chip{background:#eef2f6;color:#26364b;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.chip:hover{background:#e2f5ef;color:#087e69}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:25px 0 15px}
+.toolbar h2{font-size:20px;margin:0}
+.secondary{background:white;border:1px solid #dce1e8;color:#26364b}
+.secondary.active{background:#eaf7f3;border-color:#299c7b;color:#087e69}
+.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;background:white;padding:17px;border:1px solid #e4e8ee;border-radius:12px;margin-bottom:16px}
+.results-count{font-size:13px;color:#687386;margin:15px 0 6px}
+.source-status{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+.source-status span{font-size:12px;padding:5px 9px;border-radius:20px;background:#f0f3f6;color:#475569}
+.source-status .ok{background:#e7f6f0;color:#087e69}
+.source-status .warn{background:#fff6e5;color:#8a5a00}
+.source-status .bad{background:#fdecee;color:#b4233c}
+.job-list{display:flex;flex-direction:column;gap:12px}
+.job-card{background:white;border:1px solid #e1e6ed;border-radius:12px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:15px}
+.job-card h3{font-size:18px;margin:0 0 8px}
+.company{font-weight:700;color:#34445a;margin-bottom:10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:12px;padding:6px 9px;background:#f0f3f6;border-radius:20px;color:#475569}
+.tag.new{background:#e7f6f0;color:#087e69;font-weight:700}
+.description{font-size:14px;color:#596579;line-height:1.55;margin:12px 0}
+.job-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px}
+.source{font-size:12px;color:#7b8492}
+.source a{color:#7b8492}
+.apply{display:inline-block;background:#14243a;color:white;padding:11px 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}
+.heart{background:#f5f7fa;border:1px solid #e1e6ed;font-size:21px;padding:7px 11px;color:#7b8492;align-self:start}
+.heart.saved{color:#e34c68;background:#fff0f3}
+.empty,.message{background:white;padding:25px;border:1px solid #e1e6ed;border-radius:12px;color:#687386;line-height:1.6}
+.note{font-size:12px;color:#7b8492;line-height:1.6;margin:20px 0}
+footer{text-align:center;color:#8a93a1;padding:30px;font-size:12px}
+footer a{color:#8a93a1}
+@media(max-width:800px){
+ .search-grid{grid-template-columns:1fr}
+ .options-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:550px){
+ main{margin-top:25px}
+ h1{font-size:25px}
+ .options-grid,.filters{grid-template-columns:1fr}
+ .job-card{grid-template-columns:1fr}
+ .job-card .heart{justify-self:start;grid-row:1}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">1055 <span>JOB FINDER</span></div>
+ <p>Encontrá oportunidades. Explorá posibilidades.</p>
+</header>
+
+<main>
+ <h1>Oportunidades laborales</h1>
+ <p class="subtitle">Buscamos en varias fuentes a la vez y te mostramos todo junto, sin repetidos.</p>
+
+ <section class="panel">
+  <div class="search-grid">
+   <div>
+    <label for="job">¿Qué trabajo estás buscando?</label>
+    <input id="job" placeholder="Ej. vendedor, atención al cliente, administrativo">
+   </div>
+   <div>
+    <label for="location">¿Dónde?</label>
+    <input id="location" placeholder="Ej. Buenos Aires, Argentina · o escribí Remoto">
+   </div>
+  </div>
+  <div class="options-grid">
+   <div>
+    <label for="modality">Modalidad</label>
+    <select id="modality">
+     <option value="">Todas</option>
+     <option value="remote">Remoto</option>
+     <option value="hybrid">Híbrido</option>
+     <option value="onsite">Presencial</option>
+    </select>
+   </div>
+   <div>
+    <label for="type">Tipo de contratación</label>
+    <select id="type">
+     <option value="">Todos</option>
+     <option value="full-time">Tiempo completo</option>
+     <option value="part-time">Medio tiempo</option>
+     <option value="contract">Freelance / Contrato</option>
+     <option value="temporary">Temporal</option>
+    </select>
+   </div>
+   <div>
+    <label for="date">Fecha de publicación</label>
+    <select id="date">
+     <option value="">Cualquier fecha</option>
+     <option value="today">Hoy</option>
+     <option value="1">Últimas 24 horas</option>
+     <option value="3">Últimos 3 días</option>
+     <option value="7">Últimos 7 días</option>
+     <option value="30">Últimos 30 días</option>
+    </select>
+   </div>
+  </div>
+  <button class="primary" id="searchButton">BUSCAR OPORTUNIDADES ↗</button>
+  <div class="quick" id="quick">
+   <span>Búsquedas rápidas:</span>
+  </div>
+ </section>
+
+ <div class="toolbar">
+  <h2 id="sectionTitle">Resultados</h2>
+  <button class="secondary" id="favoritesButton">♡ Ver favoritos</button>
+ </div>
+
+ <section class="filters">
+  <div>
+   <label for="sourceFilter">Fuente</label>
+   <select id="sourceFilter">
+    <option value="">Todas las fuentes</option>
+   </select>
+  </div>
+  <div>
+   <label for="sortFilter">Ordenar por</label>
+   <select id="sortFilter">
+    <option value="recent">Más recientes</option>
+    <option value="oldest">Más antiguas</option>
+    <option value="company">Empresa A-Z</option>
+    <option value="title">Puesto A-Z</option>
+   </select>
+  </div>
+ </section>
+
+ <p class="results-count" id="resultsCount">Todavía no realizaste una búsqueda.</p>
+ <div class="source-status" id="sourceStatus"></div>
+ <section class="job-list" id="jobList">
+  <div class="empty">Escribí un puesto (o tocá una búsqueda rápida) y después Buscar oportunidades.</div>
+ </section>
+
+ <p class="note">
+  1055 muestra avisos de otras plataformas. Para postularte, el botón te lleva al aviso original en su fuente.
+  Las fuentes remotas publican en inglés: si buscás en español, también buscamos la traducción.
+ </p>
+</main>
+
+<footer>
+ 1055 JOB FINDER · Avisos de
+ <a href="https://www.careerjet.com" target="_blank" rel="noopener">Careerjet</a>,
+ <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a>,
+ <a href="https://remotive.com" target="_blank" rel="noopener">Remotive</a> y
+ <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>.
+</footer>
+
+<script>
+// Búsquedas rápidas (se pueden cambiar acá: [texto del botón, puesto, dónde, modalidad])
+const QUICK_SEARCHES = [
+ ["Ejecutivo comercial", "ejecutivo comercial", "Buenos Aires, Argentina", ""],
+ ["Atención al cliente", "atención al cliente", "Buenos Aires, Argentina", ""],
+ ["Telemarketer / ventas telefónicas", "telemarketer", "Buenos Aires, Argentina", ""],
+ ["Administrativo", "administrativo", "Buenos Aires, Argentina", ""],
+ ["Vendedor", "vendedor", "Buenos Aires, Argentina", ""],
+ ["Ventas remoto (inglés)", "sales representative", "Argentina", "remote"],
+ ["Customer support remoto (inglés)", "customer support", "Argentina", "remote"]
+];
+
+const MODALITY_LABEL = {remote:"Remoto", hybrid:"Híbrido", onsite:"Presencial"};
+const TYPE_LABEL = {"full-time":"Tiempo completo","part-time":"Medio tiempo",contract:"Freelance / Contrato",temporary:"Temporal",internship:"Pasantía"};
+const STATUS_LABEL = {
+ ok:"ok", stale:"copia guardada", limited:"limitada por ahora", auth:"clave rechazada",
+ error:"no respondió", skipped:"no aplica", not_configured:"sin configurar"
+};
+
+const $ = id => document.getElementById(id);
+const jobList = $("jobList");
+const searchButton = $("searchButton");
+const favoritesButton = $("favoritesButton");
+
+let allJobs = [];
+let showingFavorites = false;
+
+// ---------- Favoritos (se guardan completos en este navegador) ----------
+function getFavorites(){
+ try {
+  const saved = JSON.parse(localStorage.getItem("1055-favorites-v2") || "[]");
+  return Array.isArray(saved) ? saved : [];
+ } catch { return []; }
+}
+function saveFavorites(list){ localStorage.setItem("1055-favorites-v2", JSON.stringify(list)); }
+function isFavorite(job){ return getFavorites().some(f => f.id === job.id); }
+function toggleFavorite(job){
+ let list = getFavorites();
+ list = isFavorite(job) ? list.filter(f => f.id !== job.id) : [...list, job];
+ saveFavorites(list);
+ renderJobs();
+}
+
+// ---------- Utilidades ----------
+function el(tag, text, className){
+ const e = document.createElement(tag);
+ if(text != null) e.textContent = text;
+ if(className) e.className = className;
+ return e;
+}
+function timeOf(job){ const t = Date.parse(job.date || ""); return Number.isNaN(t) ? 0 : t; }
+function formatDate(job){
+ const t = timeOf(job);
+ if(!t) return "Fecha no informada";
+ const hours = (Date.now() - t) / 36e5;
+ if(hours < 24) return "Hoy";
+ if(hours < 48) return "Ayer";
+ if(hours < 24 * 7) return "Hace " + Math.floor(hours / 24) + " días";
+ return new Date(t).toLocaleDateString("es-AR");
+}
+function sinceFromSelect(value){
+ if(!value) return 0;
+ if(value === "today"){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+ return Date.now() - Number(value) * 864e5;
+}
+
+// ---------- Tarjeta de oferta ----------
+function makeCard(job){
+ const card = el("article", null, "job-card");
+ const content = el("div");
+
+ content.appendChild(el("h3", job.title));
+ content.appendChild(el("div", "🏢 " + job.company, "company"));
+
+ const meta = el("div", null, "meta");
+ if(Date.now() - timeOf(job) < 864e5) meta.appendChild(el("span", "Nuevo", "tag new"));
+ meta.appendChild(el("span", "🌎 " + (job.location || "Ubicación no informada"), "tag"));
+ meta.appendChild(el("span", MODALITY_LABEL[job.modality] || "Modalidad a confirmar", "tag"));
+ if(job.employmentType) meta.appendChild(el("span", "💼 " + (TYPE_LABEL[job.employmentType] || job.employmentType), "tag"));
+ meta.appendChild(el("span", "📅 " + formatDate(job), "tag"));
+ content.appendChild(meta);
+
+ if(job.salary) content.appendChild(el("p", "💰 " + job.salary, "description"));
+ content.appendChild(el("p", job.description || "Mirá los detalles en el aviso original.", "description"));
+
+ const bottom = el("div", null, "job-bottom");
+ const source = el("span", "Fuente: ", "source");
+ const sourceLink = el("a", job.source);
+ sourceLink.href = job.sourceUrl || "#";
+ sourceLink.target = "_blank";
+ sourceLink.rel = "noopener";
+ source.appendChild(sourceLink);
+ bottom.appendChild(source);
+
+ if(job.url){
+  const link = el("a", "VER AVISO Y POSTULARSE ↗", "apply");
+  link.href = job.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  bottom.appendChild(link);
+ }
+ content.appendChild(bottom);
+ card.appendChild(content);
+
+ const saved = isFavorite(job);
+ const heart = el("button", saved ? "♥" : "♡", "heart" + (saved ? " saved" : ""));
+ heart.title = saved ? "Quitar de favoritos" : "Guardar en favoritos";
+ heart.setAttribute("aria-label", heart.title);
+ heart.addEventListener("click", () => toggleFavorite(job));
+ card.appendChild(heart);
+ return card;
+}
+
+// ---------- Mostrar resultados ----------
+function renderJobs(){
+ const source = $("sourceFilter").value;
+ const sort = $("sortFilter").value;
+
+ let jobs = showingFavorites ? getFavorites() : [...allJobs];
+ if(source) jobs = jobs.filter(job => job.source === source);
+
+ if(sort === "recent") jobs.sort((a,b) => timeOf(b) - timeOf(a));
+ else if(sort === "oldest") jobs.sort((a,b) => timeOf(a) - timeOf(b));
+ else if(sort === "company") jobs.sort((a,b) => a.company.localeCompare(b.company));
+ else if(sort === "title") jobs.sort((a,b) => a.title.localeCompare(b.title));
+
+ $("sectionTitle").textContent = showingFavorites ? "Mis favoritos" : "Resultados";
+ favoritesButton.textContent = showingFavorites ? "← Ver resultados" : "♡ Ver favoritos (" + getFavorites().length + ")";
+ favoritesButton.classList.toggle("active", showingFavorites);
+ $("sourceStatus").style.display = showingFavorites ? "none" : "flex";
+ $("resultsCount").textContent = jobs.length + (jobs.length === 1 ? " oportunidad" : " oportunidades");
+
+ jobList.innerHTML = "";
+ if(jobs.length === 0){
+  jobList.appendChild(el("div", showingFavorites
+   ? "Todavía no guardaste oportunidades. Tocá el ♡ de un aviso para guardarlo."
+   : "No encontramos avisos con esos filtros. Probá otra palabra (ej. \"ventas\" en vez de \"vendedor\"), otra fecha o sin modalidad.",
+   "empty"));
+  return;
+ }
+ jobs.forEach(job => jobList.appendChild(makeCard(job)));
+}
+
+function renderSourceStatus(sources){
+ const box = $("sourceStatus");
+ box.innerHTML = "";
+ (sources || []).forEach(s => {
+  const cls = s.status === "ok" ? "ok" : (s.status === "skipped" ? "" : (s.status === "stale" || s.status === "not_configured" ? "warn" : "bad"));
+  const text = s.name + ": " + (s.status === "ok" ? s.count + " avisos" : STATUS_LABEL[s.status] || s.status);
+  const chip = el("span", text, cls);
+  if(s.message) chip.title = s.message;
+  box.appendChild(chip);
+ });
+
+ const select = $("sourceFilter");
+ const current = select.value;
+ select.innerHTML = '<option value="">Todas las fuentes</option>';
+ (sources || []).filter(s => s.count > 0).forEach(s => {
+  const option = el("option", s.name + " (" + s.count + ")");
+  option.value = s.name;
+  select.appendChild(option);
+ });
+ select.value = [...select.options].some(o => o.value === current) ? current : "";
+}
+
+// ---------- Buscar ----------
+async function searchJobs(){
+ const q = $("job").value.trim();
+ const where = $("location").value.trim();
+
+ if(!q && !where){
+  $("job").focus();
+  $("resultsCount").textContent = "Escribí un puesto o una ubicación para buscar.";
+  return;
+ }
+
+ localStorage.setItem("1055-last-search", JSON.stringify({
+  q, where, modality:$("modality").value, type:$("type").value, date:$("date").value
+ }));
+
+ const params = new URLSearchParams();
+ if(q) params.set("q", q);
+ if(where) params.set("where", where);
+ if($("modality").value) params.set("modality", $("modality").value);
+ if($("type").value) params.set("type", $("type").value);
+ const since = sinceFromSelect($("date").value);
+ if(since) params.set("since", String(since));
+
+ showingFavorites = false;
+ searchButton.disabled = true;
+ searchButton.textContent = "BUSCANDO EN TODAS LAS FUENTES...";
+ jobList.innerHTML = "";
+ jobList.appendChild(el("div", "Consultando oportunidades...", "message"));
+ $("sourceStatus").innerHTML = "";
+
+ try {
+  const response = await fetch("/api/jobs?" + params.toString());
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if(!response.ok || data.error) throw new Error(data.error || "No pudimos completar la búsqueda (código " + response.status + ").");
+
+  allJobs = data.jobs || [];
+  renderSourceStatus(data.sources);
+  renderJobs();
+ } catch(error){
+  allJobs = [];
+  jobList.innerHTML = "";
+  jobList.appendChild(el("div", error.message, "message"));
+  $("resultsCount").textContent = "No se pudo completar la búsqueda.";
+ } finally {
+  searchButton.disabled = false;
+  searchButton.textContent = "BUSCAR OPORTUNIDADES ↗";
+ }
+}
+
+// ---------- Inicio ----------
+QUICK_SEARCHES.forEach(([label, q, where, modality]) => {
+ const chip = el("button", label, "chip");
+ chip.type = "button";
+ chip.addEventListener("click", () => {
+  $("job").value = q;
+  $("location").value = where;
+  $("modality").value = modality;
+  searchJobs();
+ });
+ $("quick").appendChild(chip);
+});
+
+try {
+ const last = JSON.parse(localStorage.getItem("1055-last-search") || "null");
+ if(last){
+  $("job").value = last.q || "";
+  $("location").value = last.where || "";
+  $("modality").value = last.modality || "";
+  $("type").value = last.type || "";
+  $("date").value = last.date || "";
+ } else {
+  $("location").value = "Buenos Aires, Argentina";
+ }
+} catch {}
+
+searchButton.addEventListener("click", searchJobs);
+favoritesButton.addEventListener("click", () => { showingFavorites = !showingFavorites; renderJobs(); });
+["sourceFilter","sortFilter"].forEach(id => $(id).addEventListener("change", renderJobs));
+["job","location"].forEach(id => $(id).addEventListener("keydown", e => { if(e.key === "Enter") searchJobs(); }));
+favoritesButton.textContent = "♡ Ver favoritos (" + getFavorites().length + ")";
+</script>
+</body>
+</html>
