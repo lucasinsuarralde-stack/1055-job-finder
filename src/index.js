@@ -1,114 +1,62 @@
+// Punto de entrada del Worker de Cloudflare.
+// - /api/jobs  → busca ofertas en todas las fuentes (ver src/search.js)
+// - todo lo demás → la página web que está en la carpeta public/
+
+import { searchJobs } from "./search.js";
+import { parseLocation } from "./lib/location.js";
+
+const MODALITIES = ["remote", "hybrid", "onsite"];
+const TYPES = ["full-time", "part-time", "contract", "temporary", "internship"];
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/jobs") {
-      try {
-        const keyword = (url.searchParams.get("q") || "").trim();
-        const country = (url.searchParams.get("country") || "").trim();
-        const days = Number(url.searchParams.get("days") || 0);
-
-        const cache = caches.default;
-
-        const cacheUrl = new URL("/__cache/jobs", url.origin);
-        if (keyword) cacheUrl.searchParams.set("q", keyword);
-        if (country) cacheUrl.searchParams.set("country", country);
-
-        const cacheKey = new Request(cacheUrl.toString());
-
-        let data;
-        const cachedResponse = await cache.match(cacheKey);
-
-        if (cachedResponse) {
-          data = await cachedResponse.json();
-        } else {
-          const apiUrl = new URL(
-            "https://himalayas.app/jobs/api/search"
-          );
-
-          if (keyword) apiUrl.searchParams.set("q", keyword);
-          if (country) apiUrl.searchParams.set("country", country);
-
-          apiUrl.searchParams.set("sort", "recent");
-          apiUrl.searchParams.set("page", "1");
-
-          const response = await fetch(apiUrl.toString(), {
-            headers: {
-              "Accept": "application/json",
-              "Authorization": `Bearer ${env.HIMALAYAS_API_KEY}`
-            }
-          });
-
-          if (response.status === 429) {
-            return Response.json({
-              error: "Himalayas alcanzó temporalmente su límite de consultas. Esperá y volvé a intentar."
-            }, { status: 429 });
-          }
-
-          if (!response.ok) {
-            return Response.json({
-              error: response.status === 401
-                ? "La clave de Himalayas no fue aceptada. Revisá el secreto en Cloudflare."
-                : "La fuente de empleos respondió con un error."
-            }, { status: response.status });
-          }
-
-          data = await response.json();
-
-          const responseToCache = new Response(
-            JSON.stringify(data),
-            {
-              headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "public, max-age=900"
-              }
-            }
-          );
-
-          await cache.put(cacheKey, responseToCache);
-        }
-
-        let jobs = data.jobs || [];
-
-        if (days > 0) {
-          const cutoff =
-            Math.floor(Date.now() / 1000) - days * 86400;
-
-          jobs = jobs.filter(job => Number(job.pubDate || 0) >= cutoff);
-        }
-
-        return Response.json({
-          source: "Himalayas",
-          total: jobs.length,
-          jobs: jobs.map(job => ({
-            title: job.title,
-            company: job.companyName,
-            description: job.excerpt,
-            employmentType: job.employmentType,
-            location: job.locationRestrictions,
-            salaryMin: job.minSalary,
-            salaryMax: job.maxSalary,
-            salaryPeriod: job.salaryPeriod,
-            currency: job.currency,
-            date: job.pubDate,
-            applicationLink: job.applicationLink,
-            sourceName: "Himalayas",
-            sourceLink: "https://himalayas.app"
-          }))
-        }, {
-          headers: {
-            "Cache-Control": "public, max-age=300"
-          }
-        });
-
-      } catch (error) {
-        return Response.json({
-          error: "No pudimos consultar las ofertas en este momento."
-        }, { status: 500 });
-      }
+      return handleSearch(request, url, env);
     }
 
     return env.ASSETS.fetch(request);
   }
 };
+
+async function handleSearch(request, url, env) {
+  const params = url.searchParams;
+  const query = (params.get("q") || "").trim().slice(0, 100);
+  const where = (params.get("where") || "").trim().slice(0, 100);
+  const modality = MODALITIES.includes(params.get("modality")) ? params.get("modality") : "";
+  const type = TYPES.includes(params.get("type")) ? params.get("type") : "";
+  const since = Number(params.get("since") || 0);
+
+  if (!query && !where) {
+    return Response.json({ error: "Escribí un puesto o una ubicación para buscar." }, { status: 400 });
+  }
+
+  const location = parseLocation(where, request.cf?.country);
+
+  try {
+    const result = await searchJobs({
+      query,
+      location,
+      filters: { modality, type, since: Number.isFinite(since) && since > 0 ? since : 0 },
+      client: {
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        userAgent: request.headers.get("User-Agent") || "",
+        referer: request.headers.get("Referer") || ""
+      }
+    }, env);
+
+    return Response.json({
+      ...result,
+      searched: {
+        query,
+        country: location.country ? location.country.name : null,
+        city: location.city,
+        remoteOnly: location.remoteOnly
+      }
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("Error inesperado en la búsqueda", error);
+    return Response.json({ error: "Hubo un error inesperado al buscar. Probá de nuevo en un rato." }, { status: 500 });
+  }
+}
